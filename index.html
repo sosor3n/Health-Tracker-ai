@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#07050d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>سلامت من</title>
+<style>
+:root{--bg:#07050d;--cd:#120d1f;--tx:#f1eaff;--mu:#9d8fbd;--ac:#b44cff;--ln:#2a1f45;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.8 system-ui,Tahoma,sans-serif;padding:12px 14px 84px}
+h2{font-size:21px;margin:8px 0 10px;color:var(--ac);text-shadow:0 0 12px rgba(180,76,255,.6)}
+.c{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 0 14px rgba(180,76,255,.12)}
+.c p{margin:4px 0;color:var(--mu)}
+.t{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--ln)}
+.t:last-child{border:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac);flex:none;margin-top:5px}
+input[type=number],input[type=text],textarea,select{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:140px;direction:ltr;text-align:left;font-size:13px}
+button{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--cd);color:var(--tx)}
+button.p{background:linear-gradient(135deg,#b44cff,#7a2cff);color:#fff;border:0;width:100%;box-shadow:0 0 16px rgba(180,76,255,.55)}
+.r{display:flex;gap:8px;margin-top:6px}.r button{flex:1}
+svg{filter:drop-shadow(0 0 5px rgba(180,76,255,.7))}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--cd);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;background:none;font-size:13px;padding:8px 2px;color:var(--mu)}
+nav button.on{color:var(--ac);font-weight:700;text-shadow:0 0 10px rgba(180,76,255,.8)}
+</style></head><body>
+<div id="v"></div>
+<nav><button data-t="today" onclick="go('today')">امروز</button><button data-t="log" onclick="go('log')">ثبت</button><button data-t="prog" onclick="go('prog')">پیشرفت</button><button data-t="plan" onclick="go('plan')">برنامه</button><button data-t="data" onclick="go('data')">داده</button></nav>
+<script>
+const dk=d=>(d||new Date()).toLocaleDateString('en-CA');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DEF={profile:{age:23,height_cm:167,goals:'کاهش وزن، تناسب و فرم بدن، سلامت عمومی',notes:'آسم خفیف، تمرین خونگی (کالیستنیکس و یوگا)'},
+fields:[{id:'w',label:'وزن (کیلوگرم)',type:'number',chart:true},{id:'wa',label:'دور کمر (سانتی‌متر)',type:'number',chart:true},{id:'sl',label:'خواب دیشب (ساعت)',type:'number',chart:true},{id:'water',label:'آب (لیوان)',type:'counter',target:10,chart:true},{id:'n',label:'حال بدن، سرفه یا آسم',type:'text'}],
+habits:[{id:'wo',t:'تمرین امروز انجام شد'},{id:'am',t:'پوست صبح: شست‌وشو، مرطوب‌کننده، ضدآفتاب SPF 30 به بالا'},{id:'pm',t:'پوست شب: شست‌وشو و مرطوب‌کننده'},{id:'hair',t:'مو: ماساژ سر ۳ دقیقه'},{id:'face',t:'صورت و گردن: ۵ دقیقه ماساژ و تمرین فک (اختیاری)'},{id:'steps',t:'۷ تا ۸ هزار قدم'},{id:'prot',t:'پروتئین در هر وعده'},{id:'sl',t:'خواب ۷ تا ۹ ساعت'}],
+plan:{title:'هفته‌ی اول',notes:'گرم‌کردن ۵ تا ۱۰ دقیقه؛ اگر سرفه یا تنگی نفس شد، تمرین را متوقف کن.',days:{
+6:{t:'شنبه: تمرین A',x:'اسکوات ۳×۱۰، شنا روی دیوار یا زانو ۳×۸، پل باسن ۳×۱۲، پلانک ۳×۲۰ ثانیه',m:''},
+0:{t:'یکشنبه: پیاده‌روی و یوگا',x:'۳۰ دقیقه پیاده‌روی + ۱۵ دقیقه یوگا',m:''},
+1:{t:'دوشنبه: تمرین B',x:'لانج ۳×۸ هر پا، سوپرمن ۳×۱۰، کشش پشت، دراز و نشست ساده ۳×۱۰',m:''},
+2:{t:'سه‌شنبه: پیاده‌روی سبک',x:'۳۰ دقیقه',m:''},
+3:{t:'چهارشنبه: تمرین A',x:'مثل شنبه',m:''},
+4:{t:'پنجشنبه: یوگا',x:'۲۰ تا ۳۰ دقیقه',m:''},
+5:{t:'جمعه: استراحت و ثبت هفته',x:'وزن و دور کمر را ثبت کن، در تب «داده» JSON را کپی کن',m:''}}},
+labs:['CBC','قند ناشتا','HbA1c','چربی خون (کلسترول کل، LDL، HDL، تری‌گلیسیرید)','کبد: ALT، AST، ALP، GGT','کلیه: کراتینین (eGFR)، اوره، آزمایش ادرار','TSH (و Free T4 در صورت نیاز)','ویتامین D','ویتامین B12','فریتین و آهن','کلسیم، منیزیم، سدیم، پتاسیم','اسید اوریک','CRP','اسپیرومتری (اختیاری)'].map(t=>({t,done:false})),
+log:{}};
+let S;try{S=JSON.parse(localStorage.getItem('hp2'))}catch(e){}
+if(!S){S=JSON.parse(JSON.stringify(DEF));try{const o=JSON.parse(localStorage.getItem('hp1'));if(o)for(const k in o.d){const d=o.d[k];S.log[k]={w:d.w,wa:d.wa,sl:d.sl,n:d.n,water:d.water,done:d.done||{}}}}catch(e){}}
+const save=()=>{try{localStorage.setItem('hp2',JSON.stringify(S))}catch(e){}};
+const lg=k=>S.log[k]||(S.log[k]={done:{}});
+const gid=i=>document.getElementById(i);
+let tab='today';
+function go(t){tab=t;render()}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));gid('v').innerHTML=V[tab]();window.scrollTo(0,0)}
+function ck(i,v){const d=lg(dk());d.done=d.done||{};d.done[i]=v;save()}
+function ct(id,n){const d=lg(dk());d[id]=Math.max(0,(d[id]||0)+n);save();render()}
+function sv(b){const d=lg(dk());S.fields.filter(f=>f.type!=='counter').forEach(f=>{const v=gid('f_'+f.id).value;d[f.id]=f.type==='number'?(parseFloat(v)||undefined):v});save();b.textContent='ذخیره شد ✓'}
+function lb(i,v){S.labs[i].done=v;save()}
+function af(){const l=gid('nl').value.trim();if(!l)return;S.fields.push({id:'f'+Date.now().toString(36),label:l,type:gid('ntp').value,chart:gid('nc').checked});save();render()}
+function ex(){const a={};Object.keys(S.log).sort().slice(-60).forEach(k=>a[k]=S.log[k]);return JSON.stringify({_instructions:'This JSON is exported from my personal health tracker app. Analyze log (date -> field values and done habits) against fields, habits and profile. Return ONLY one valid JSON object (no markdown, no commentary) with the same structure, containing an updated plan for the next 7 days: plan.title, plan.notes and plan.days keyed "0" to "6" (0=Sunday, 6=Saturday), each day {t: title, x: exercises with sets/reps, m: meals}. You may also update habits (id,t), fields (id,label,type number|text|counter,chart true|false,target) and labs. Leave log out or unchanged. Write all user-facing text in Persian. Safety: mild asthma; give no supplement doses without lab results; suggest a doctor for worrying signs.',profile:S.profile,fields:S.fields,habits:S.habits,plan:S.plan,labs:S.labs,log:a},null,1)}
+function cp(b){const t=gid('ex');t.select();try{navigator.clipboard.writeText(t.value).then(()=>b.textContent='کپی شد ✓')}catch(e){}}
+function im(){const s=gid('ims');try{const o=JSON.parse(gid('im').value.trim().replace(/^```(?:json)?|```$/g,''));['profile','fields','habits','plan','labs'].forEach(k=>{if(o[k])S[k]=o[k]});if(o.log)for(const k in o.log)Object.assign(lg(k),o.log[k]);save();s.textContent='وارد شد ✓ برنامه‌ی جدید در تب «برنامه» است'}catch(e){s.textContent='JSON معتبر نیست: '+e.message}}
+function last(n){const a=[];for(let i=n-1;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);a.push(dk(x))}return a}
+function line(a){if(a.length<2)return '<p>برای نمودار دست‌کم دو ثبت لازم است.</p>';const W=320,H=110,p=12,v=a.map(x=>x[1]),mn=Math.min(...v),r=(Math.max(...v)-mn)||1,X=i=>p+i*(W-2*p)/(a.length-1),Y=y=>H-p-(y-mn)/r*(H-2*p),d=a[a.length-1][1]-a[0][1];
+return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr"><path d="${a.map((q,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('')}" fill="none" stroke="#b44cff" stroke-width="2.5"/>${a.map((q,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="3" fill="#b44cff"/>`).join('')}</svg><p>از <bdi>${a[0][1]}</bdi> به <bdi>${a[a.length-1][1]}</bdi> (تغییر <bdi>${d>0?'+':''}${d.toFixed(1)}</bdi>)</p>`}
+function bars(v,mx){const W=320,H=90,bw=(W-10)/v.length;return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr">${v.map((x,i)=>{const h=Math.max(2,Math.min(1,x/mx)*(H-8));return `<rect x="${(5+i*bw+2).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(bw-4).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="#b44cff"/>`}).join('')}</svg>`}
+const V={
+today(){const k=dk(),d=lg(k),p=(S.plan.days||{})[new Date().getDay()]||{};
+return `<h2>امروز</h2><div class="c"><b>${esc(p.t||'امروز برنامه‌ای ثبت نشده')}</b><p>${esc(p.x)}</p>${p.m?`<p>غذا: ${esc(p.m)}</p>`:''}</div>`+
+S.fields.filter(f=>f.type==='counter').map(f=>`<div class="c"><b>${esc(f.label)}: ${d[f.id]||0}${f.target?' از '+f.target:''}</b><div class="r"><button onclick="ct('${f.id}',-1)">−</button><button onclick="ct('${f.id}',1)">+ یکی</button></div></div>`).join('')+
+`<div class="c">${S.habits.map(x=>`<label class="t"><input type="checkbox" ${(d.done||{})[x.id]?'checked':''} onchange="ck('${x.id}',this.checked)"><span>${esc(x.t)}</span></label>`).join('')}</div>`},
+log(){const d=lg(dk());return `<h2>ثبت امروز</h2><div class="c">`+S.fields.filter(f=>f.type!=='counter').map(f=>`<label>${esc(f.label)}<input id="f_${f.id}" type="${f.type==='number'?'number':'text'}" ${f.type==='number'?'step="0.1"':''} value="${esc(d[f.id])}"></label>`).join('')+`<button class="p" onclick="sv(this)">ذخیره</button></div>`},
+prog(){const ds=last(14);
+let h='<h2>پیشرفت</h2>';
+S.fields.filter(f=>f.chart&&f.type!=='text').forEach(f=>{h+=`<div class="c"><b>${esc(f.label)}</b>`;
+if(f.type==='counter'){const v=ds.map(k=>(S.log[k]||{})[f.id]||0);h+=bars(v,f.target||Math.max(...v,1))+`<p>۱۴ روز اخیر</p>`}
+else h+=line(Object.keys(S.log).sort().filter(k=>typeof S.log[k][f.id]==='number').slice(-30).map(k=>[k,S.log[k][f.id]]));h+='</div>'});
+const hv=ds.map(k=>{const d=(S.log[k]||{}).done||{};return S.habits.length?S.habits.filter(x=>d[x.id]).length/S.habits.length:0});
+return h+`<div class="c"><b>پایبندی به عادت‌ها (۱۴ روز اخیر)</b>${bars(hv,1)}<p>میانگین: ${Math.round(hv.reduce((a,b)=>a+b,0)/14*100)}٪</p></div>`},
+plan(){const O=[6,0,1,2,3,4,5],P=S.plan;return `<h2>${esc(P.title||'برنامه')}</h2>${P.notes?`<div class="c"><p>${esc(P.notes)}</p></div>`:''}`+O.map(i=>{const p=(P.days||{})[i];return p?`<div class="c"><b>${esc(p.t)}</b><p>${esc(p.x)}</p>${p.m?`<p>غذا: ${esc(p.m)}</p>`:''}</div>`:''}).join('')+
+`<h2>آزمایش‌ها</h2><div class="c">${S.labs.map((x,i)=>`<label class="t"><input type="checkbox" ${x.done?'checked':''} onchange="lb(${i},this.checked)"><span>${esc(x.t)}</span></label>`).join('')}</div>`},
+data(){return `<h2>داده</h2><div class="c"><b>۱) خروجی برای هوش مصنوعی</b><p>این JSON را کپی کن و در چت Claude، ChatGPT یا Gemini بفرست. دستور لازم داخل خود فایل است.</p><textarea id="ex" readonly>${esc(ex())}</textarea><button class="p" onclick="cp(this)">کپی JSON</button></div>
+<div class="c"><b>۲) ورود برنامه‌ی جدید</b><p>جواب JSON هوش مصنوعی را اینجا paste کن.</p><textarea id="im"></textarea><button class="p" onclick="im()">وارد کن</button><p id="ims"></p></div>
+<div class="c"><b>افزودن فیلد جدید</b><input id="nl" type="text" placeholder="نام فیلد، مثلاً ضربان قلب صبح"><select id="ntp"><option value="number">عدد</option><option value="text">متن</option><option value="counter">شمارنده</option></select><label class="t"><input id="nc" type="checkbox" checked><span>نمودار داشته باشد</span></label><button class="p" onclick="af()">اضافه کن</button></div>`}};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
